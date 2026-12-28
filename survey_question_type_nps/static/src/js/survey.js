@@ -15,7 +15,7 @@ odoo.define("survey_question_type_nps", [], function () {
             }
             var target = event.target;
             var label_items = $(target).parent().find("label");
-            var value = label_items.length - $(target).index();
+            var value = label_items.length - 1 - $(target).index();
             label_items.removeClass("checked");
             $(target).addClass("checked");
             var $input = $(target).parent().find("input");

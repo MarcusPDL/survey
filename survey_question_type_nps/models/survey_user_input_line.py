@@ -23,6 +23,8 @@ class SurveyUserInput(models.Model):
     def _get_line_answer_values(self, question, answer, answer_type):
         if answer_type != "nps_rate":
             return super()._get_line_answer_values(question, answer, answer_type)
+        if answer is not False and answer == 0:
+            answer = "0"
         vals = super()._get_line_answer_values(question, answer, "numerical_box")
         if vals["skipped"]:
             vals.update(value_numerical_box=0, value_nps=0)
@@ -47,11 +49,5 @@ class SurveyUserInputLine(models.Model):
                     raise ValidationError(
                         _("NPS rate question must have numeric answer")
                     )
-                if rec.question_id.constr_mandatory and not (
-                    0 < rec.value_numerical_box <= 10
-                ):
-                    raise ValidationError(_("Answer is not in the right range"))
-                if not rec.question_id.constr_mandatory and not (
-                    0 <= rec.value_numerical_box <= 10
-                ):
+                if not 0 <= rec.value_numerical_box <= 10:
                     raise ValidationError(_("Answer is not in the right range"))

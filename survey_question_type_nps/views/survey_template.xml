@@ -87,6 +87,10 @@
                     for="num1"
                     t-attf-class="#{'checked' if answer_lines and answer_lines.value_numerical_box == 1 else ''}"
                 >1</label>
+                <label
+                    for="num0"
+                    t-attf-class="#{'checked' if answer_lines and not answer_lines[0].skipped and answer_lines[0].value_numerical_box == 0 else ''}"
+                >0</label>
                 <input
                     type="number"
                     step="any"
@@ -94,7 +98,7 @@
                     t-att-data-question-type="question.question_type"
                     t-att-name="question.id"
                     hidden="hidden"
-                    t-att-value="answer_lines[0].value_numerical_box if answer_lines else None"
+                    t-att-value="answer_lines[0].value_numerical_box if answer_lines and not answer_lines[0].skipped else None"
                 />
             </div>
         </div>

@@ -36,7 +36,7 @@ class SurveyQuestion(models.Model):
         if self.question_type == "nps_rate":
             if isinstance(answer, str):
                 answer = answer.strip()
-            if answer:
+            if answer or (answer is not False and answer == 0):
                 return self.validate_nps_rate({self.id: str(answer)}, self.id)
         return super().validate_question(answer, comment)
 
@@ -50,8 +50,7 @@ class SurveyQuestion(models.Model):
                 return {answer_tag: _("This is not a number")}
             if not 0 <= value <= 10:
                 return {answer_tag: _("Answer is not in the right range")}
-            if value:
-                return {}
+            return {}
         if self.constr_mandatory:
             return {
                 answer_tag: self.constr_error_msg

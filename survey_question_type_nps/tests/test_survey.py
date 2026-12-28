@@ -102,8 +102,14 @@ class TestSurvey(common.SurveyCase):
 
     def test_03_question_nps_rate_with_constr_mandatory(self):
         self.question1.constr_mandatory = True
-        with self.assertRaises(ValidationError), self.cr.savepoint():
-            self.user_input1._save_lines(question=self.question1, answer="0")
+        for value in ("0", 0):
+            with self.subTest(value=value):
+                line = self.user_input1._save_lines(
+                    question=self.question1, answer=value
+                )
+                self.assertFalse(line.skipped)
+                self.assertEqual(line.value_numerical_box, 0)
+                self.assertEqual(line.value_nps, -1)
         with self.assertRaises(ValidationError), self.cr.savepoint():
             self.user_input1._save_lines(question=self.question1, answer="11")
 
@@ -122,11 +128,12 @@ class TestSurvey(common.SurveyCase):
             question.validate_nps_rate({self.answer_tag1: " "}, self.answer_tag1),
             {self.answer_tag1: "Select a rating"},
         )
-        for value in ([], " ", "0"):
+        for value in (False, [], " "):
             self.assertEqual(
                 question.validate_question(value), {question.id: "Select a rating"}
             )
-        self.assertFalse(question.validate_question("10"))
+        for value in (0, "0", "10"):
+            self.assertFalse(question.validate_question(value))
 
     def test_nps_statistics_ignore_skipped_answers(self):
         question = self.question1
@@ -215,6 +222,10 @@ class TestNpsSubmission(HttpCase):
                 if (input.value !== '9') {
                     throw new Error('Clicking the ninth rating must select 9');
                 }
+                (await waitFor('.nps_rate > label[for="num0"]')).click();
+                if (input.value !== '0') {
+                    throw new Error('Clicking the zero rating must select 0');
+                }
                 (await waitFor(finish)).click();
                 await waitFor('.o_survey_finished');
                 console.log('test successful');
@@ -225,6 +236,7 @@ class TestNpsSubmission(HttpCase):
         line = self.env["survey.user_input.line"].search(
             [("question_id", "=", question.id)]
         )
-        self.assertEqual(line.value_numerical_box, 9)
-        self.assertEqual(line.value_nps, 1)
+        self.assertFalse(line.skipped)
+        self.assertEqual(line.value_numerical_box, 0)
+        self.assertEqual(line.value_nps, -1)
         self.assertEqual(line.user_input_id.state, "done")
