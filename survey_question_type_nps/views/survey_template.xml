@@ -98,7 +98,7 @@
                     t-att-data-question-type="question.question_type"
                     t-att-name="question.id"
                     hidden="hidden"
-                    t-att-value="answer_lines[0].value_numerical_box if answer_lines and not answer_lines[0].skipped else None"
+                    t-att-value="str(answer_lines[0].value_numerical_box) if answer_lines and not answer_lines[0].skipped else None"
                 />
             </div>
         </div>

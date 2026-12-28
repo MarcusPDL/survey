@@ -99,6 +99,11 @@ class TestSurvey(common.SurveyCase):
         line = self.user_input1._save_lines(self.question1, "")
         self.assertTrue(line.skipped)
         self.assertFalse(line.value_nps)
+        skipped_rating = self.env["ir.qweb"]._render(
+            "survey_question_type_nps.nps_rate",
+            {"question": self.question1, "answer_lines": line},
+        )
+        self.assertNotIn('value="0.0"', skipped_rating)
 
     def test_03_question_nps_rate_with_constr_mandatory(self):
         self.question1.constr_mandatory = True
@@ -110,11 +115,19 @@ class TestSurvey(common.SurveyCase):
                 self.assertFalse(line.skipped)
                 self.assertEqual(line.value_numerical_box, 0)
                 self.assertEqual(line.value_nps, -1)
+        saved_rating = self.env["ir.qweb"]._render(
+            "survey_question_type_nps.nps_rate",
+            {"question": self.question1, "answer_lines": line},
+        )
+        self.assertIn('value="0.0"', saved_rating)
         with self.assertRaises(ValidationError), self.cr.savepoint():
             self.user_input1._save_lines(question=self.question1, answer="11")
 
     def test_validate_question_for_nps_rate(self):
         question = self.question1
+        self.assertFalse(
+            question.validate_nps_rate({self.answer_tag1: " "}, self.answer_tag1)
+        )
         for value in ([], " ", "0", " 9 ", 10):
             self.assertFalse(question.validate_question(value))
         self.assertEqual(
